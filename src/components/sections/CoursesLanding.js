@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import Particles from 'react-tsparticles';
 import { loadFull } from 'tsparticles';
 import { FiBook, FiCode, FiUsers, FiArrowRight, FiClock, FiAward } from 'react-icons/fi';
+import Navigation from '../Navigation';
 
 const PageSection = styled.section`
   min-height: 100vh;
@@ -20,45 +21,12 @@ const PageSection = styled.section`
   }
 `;
 
-const BackButton = styled(Link)`
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  padding: 1rem 2rem;
-  background: rgba(0, 0, 0, 0.95);
-  color: #ffffff;
-  text-decoration: none;
-  font-size: ${(props) => props.theme.fontmd};
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  transition: all 0.3s ease;
-  border-bottom: 1px solid rgba(113, 32, 176, 0.3);
-  z-index: 100;
-  backdrop-filter: blur(10px);
-  text-transform: uppercase;
-  font-weight: 600;
 
-  &:before {
-    content: "←";
-    color: #7120b0;
-  }
-
-  &:hover {
-    background: rgba(113, 32, 176, 0.1);
-  }
-
-  @media (max-width: 40em) {
-    padding: 0.8rem 1rem;
-    font-size: ${(props) => props.theme.fontsm};
-  }
-`;
 
 const Container = styled.div`
   width: 85%;
   max-width: 1400px;
-  margin: 3rem auto 0;
+  margin: 6rem auto 0;
   position: relative;
   z-index: 2;
   
@@ -72,20 +40,20 @@ const Container = styled.div`
 `;
 
 const Title = styled(motion.h1)`
-  font-size: 6rem; 
+  font-size: 3.5rem; 
   color: #ffffff;
   text-align: center;
-  margin-bottom: 1.5rem;
-  font-weight: 800;
+  margin-bottom: 1rem;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 2px;
+  letter-spacing: 1px;
 
   span {
     color: #7120b0;
   }
 
   @media (max-width: 40em) {
-    font-size: 4rem;
+    font-size: 2.5rem;
   }
 `;
 
@@ -152,7 +120,7 @@ const CoursesGrid = styled(motion.div)`
 
 const CourseCard = styled(motion.div)`
   background: rgba(15, 15, 15, 0.7);
-  border: 2px solid #7120b0;
+  border: 2px solid ${props => props.available ? '#7120b0' : 'rgba(113, 32, 176, 0.3)'};
   border-radius: 12px;
   padding: 3rem;
   backdrop-filter: blur(5px);
@@ -160,11 +128,12 @@ const CourseCard = styled(motion.div)`
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
+  opacity: ${props => props.available ? 1 : 0.7};
 
   &:hover {
     box-shadow: 0 8px 30px rgba(113, 32, 176, 0.3);
     transform: translateY(-5px);
-    border-color: rgba(113, 32, 176, 1);
+    border-color: ${props => props.available ? 'rgba(113, 32, 176, 1)' : 'rgba(113, 32, 176, 0.5)'};
   }
 
   &::before {
@@ -174,7 +143,10 @@ const CourseCard = styled(motion.div)`
     left: 0;
     right: 0;
     height: 4px;
-    background: linear-gradient(90deg, rgba(113, 32, 176, 0.8), rgba(187, 32, 255, 0.8));
+    background: ${props => props.available 
+      ? 'linear-gradient(90deg, rgba(113, 32, 176, 0.8), rgba(187, 32, 255, 0.8))'
+      : 'linear-gradient(90deg, rgba(113, 32, 176, 0.3), rgba(187, 32, 255, 0.3))'
+    };
   }
 `;
 
@@ -268,7 +240,10 @@ const ViewCourseButton = styled(Link)`
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  background: linear-gradient(45deg, #7120b0, #bb20ff);
+  background: ${props => props.available 
+    ? 'linear-gradient(45deg, #7120b0, #bb20ff)'
+    : 'rgba(113, 32, 176, 0.3)'
+  };
   color: white;
   padding: 1rem 2rem;
   text-decoration: none;
@@ -279,14 +254,18 @@ const ViewCourseButton = styled(Link)`
   letter-spacing: 1px;
   transition: all 0.3s ease;
   border: none;
-  cursor: pointer;
+  cursor: ${props => props.available ? 'pointer' : 'not-allowed'};
   width: 100%;
   justify-content: center;
+  opacity: ${props => props.available ? 1 : 0.6};
 
   &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(113, 32, 176, 0.4);
-    background: linear-gradient(45deg, #9d20b0, #d175ff);
+    transform: ${props => props.available ? 'translateY(-2px)' : 'none'};
+    box-shadow: ${props => props.available ? '0 8px 20px rgba(113, 32, 176, 0.4)' : 'none'};
+    background: ${props => props.available 
+      ? 'linear-gradient(45deg, #9d20b0, #d175ff)'
+      : 'rgba(113, 32, 176, 0.3)'
+    };
   }
 
   svg {
@@ -294,8 +273,33 @@ const ViewCourseButton = styled(Link)`
   }
 
   &:hover svg {
-    transform: translateX(3px);
+    transform: ${props => props.available ? 'translateX(3px)' : 'none'};
   }
+`;
+
+const ComingSoonBadge = styled.div`
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: rgba(255, 165, 0, 0.9);
+  color: #000;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  z-index: 10;
+`;
+
+const LaunchDate = styled.p`
+  color: #ff9500;
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: center;
+  margin: 1rem 0;
+  text-transform: uppercase;
+  letter-spacing: 1px;
 `;
 
 const courses = [
@@ -303,33 +307,42 @@ const courses = [
     id: 'technical',
     name: 'Technical Course',
     icon: FiCode,
-    description: 'Comprehensive hands-on blockchain development course covering smart contracts, DApps, and Web3 technologies.',
+    description: 'Comprehensive hands-on blockchain development course covering smart contracts, DApps, and Web3 technologies. Build real projects and gain industry-ready skills.',
     features: [
       'Solidity smart contract development',
       'DApp frontend development with React',
       'Web3.js and Ethers.js integration',
       'Testing and deployment strategies',
-      'Security best practices',
-      'Real-world project experience'
+      'Security best practices and auditing',
+      'Real-world project portfolio'
     ],
     stats: { duration: '12 weeks', projects: '5+', students: '150+' },
-    path: '/courses/technical'
+    path: '/courses/technical',
+    available: true,
+    highlights: [
+      'Industry mentors and guest speakers',
+      'Capstone project with real clients',
+      'Job placement assistance',
+      'Access to exclusive hackathons'
+    ]
   },
   {
     id: 'non-technical',
     name: 'Non-Technical Course',
     icon: FiBook,
-    description: 'Foundational blockchain course focusing on concepts, economics, and applications without heavy programming.',
+    description: 'Perfect for business professionals and newcomers - understand blockchain technology, cryptocurrency markets, and DeFi without programming.',
     features: [
-      'Blockchain fundamentals and history',
+      'Blockchain fundamentals explained simply',
       'Cryptocurrency and tokenomics',
       'DeFi and NFT ecosystems',
-      'Blockchain use cases and applications',
       'Investment and trading strategies',
-      'Industry trends and analysis'
+      'Business applications and use cases',
+      'Market analysis and trends'
     ],
-    stats: { duration: '8 weeks', modules: '10+', students: '200+' },
-    path: '/courses/non-technical'
+    stats: { duration: '8 weeks', modules: '10+', students: 'Coming Soon' },
+    path: '/courses/non-technical',
+    available: false,
+    launchDate: 'Fall 2024'
   }
 ];
 
@@ -391,7 +404,7 @@ const CoursesLanding = () => {
         }}
       />
       
-      <BackButton to="/">Back</BackButton>
+      <Navigation />
       
       <Container>
         <Title
@@ -439,11 +452,14 @@ const CoursesLanding = () => {
           {courses.map((course, index) => (
             <CourseCard
               key={course.id}
+              available={course.available}
               initial={{ opacity: 0, y: 50 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.8 + index * 0.2 }}
-              whileHover={{ y: -5 }}
+              whileHover={{ y: course.available ? -5 : -2 }}
             >
+              {!course.available && <ComingSoonBadge>Coming Soon</ComingSoonBadge>}
+              
               <CourseIcon>
                 <course.icon />
               </CourseIcon>
@@ -451,6 +467,14 @@ const CoursesLanding = () => {
               <CourseName>{course.name}</CourseName>
               
               <CourseDescription>{course.description}</CourseDescription>
+              
+              {course.highlights && course.available && (
+                <CourseFeatures>
+                  {course.highlights.map((highlight, i) => (
+                    <li key={i}>{highlight}</li>
+                  ))}
+                </CourseFeatures>
+              )}
               
               <CourseFeatures>
                 {course.features.map((feature, i) => (
@@ -466,9 +490,18 @@ const CoursesLanding = () => {
                   </CourseStat>
                 ))}
               </CourseStats>
+
+              {!course.available && course.launchDate && (
+                <LaunchDate>Expected Launch: {course.launchDate}</LaunchDate>
+              )}
               
-              <ViewCourseButton to={course.path}>
-                View Course Details <FiArrowRight />
+              <ViewCourseButton 
+                to={course.available ? course.path : '#'}
+                available={course.available}
+                onClick={(e) => !course.available && e.preventDefault()}
+              >
+                {course.available ? 'View Course Details' : 'Coming Soon'} 
+                {course.available && <FiArrowRight />}
               </ViewCourseButton>
             </CourseCard>
           ))}
